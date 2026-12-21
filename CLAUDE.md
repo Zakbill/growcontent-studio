@@ -16,6 +16,10 @@ Réponds et écris en français. Dans les textes de l'interface, on tutoie le cr
   - `carrousels/` : les carrousels ;
   - `.growcontent/` : données internes (projets de montage, transcriptions, réglages).
 
+## Expérience voulue (décision de Zak, 21 déc. 2026)
+
+Le créateur doit avoir l'impression de **créer sa vraie DA** et d'**entrer dans son propre espace**, configuré pour lui. D'où l'accueil en conversation avec Cerise (la mascotte, `app/public/mascotte-cerise.webp`) : elle pose quelques questions, puis annonce ce qu'elle fait (« Je prépare ton studio », « Je configure ta charte graphique »…) avant d'ouvrir le studio personnalisé. Ce que le créateur choisit pendant l'accueil est écrit dans `ma-da/` et sert ensuite à Claude. La version de l'ancien dépôt est décrite dans `docs/accueil-cerise.md`.
+
 ## Structure du dépôt (npm workspaces)
 
 - `app/` : le studio (Vite + React 19 + Tailwind 4 + Remotion 4.0.550, composants dans `src/ui/`, sons dans `public/sons/`) et son serveur local `app/serveur/` (sert le studio, les vidéos et une petite API de lecture/écriture des fichiers du dossier Growcontent).
