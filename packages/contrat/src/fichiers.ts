@@ -16,6 +16,7 @@ import {
   type Reponse,
   type Statut,
 } from "./schemas.ts";
+import { daEnMarkdown } from "./markdown.ts";
 
 /** Fichier refusé par le contrat (contenu invalide, chemin interdit, statut qui recule…). */
 export class ErreurContrat extends Error {
@@ -88,7 +89,15 @@ const lire = <T>(dossier: string, rel: string) => lireJson(dossier, rel) as Prom
 // ---------- DA ----------
 export const CHEMIN_DA = "ma-da/da.json";
 export const lireDa = (dossier: string) => lire<Da>(dossier, CHEMIN_DA);
-export const ecrireDa = (dossier: string, da: unknown) => ecrireJson(dossier, CHEMIN_DA, da) as Promise<Da>;
+export const CHEMIN_DA_TEXTE = "ma-da/DA.md";
+/** Écrit ma-da/da.json (validé) puis ma-da/DA.md, la même DA en texte pour Claude. Les deux restent toujours d'accord. */
+export async function ecrireDa(dossier: string, da: unknown): Promise<Da> {
+  const ok = (await ecrireJson(dossier, CHEMIN_DA, da)) as Da;
+  const f = cheminDans(dossier, CHEMIN_DA_TEXTE);
+  await fsp.writeFile(`${f}.tmp`, daEnMarkdown(ok));
+  await fsp.rename(`${f}.tmp`, f);
+  return ok;
+}
 
 // ---------- Projets ----------
 export const cheminProjet = (nom: string) => `videos-montees/${nom}/projet.json`;

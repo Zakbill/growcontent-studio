@@ -12,6 +12,7 @@ Le studio et Claude ne se parlent que par des fichiers, dans le dossier Growcont
 ```
 ~/Growcontent/
   ma-da/da.json                      la direction artistique du créateur
+  ma-da/DA.md                        la même DA en texte pour Claude (écrit par le studio)
   rushs/                             les vidéos brutes (mp4, mov, m4v, webm)
   videos-montees/<nom>/projet.json   un montage : ce qu'on garde, met en valeur et ajoute
   videos-montees/<nom>/<nom>.mp4     la vidéo rendue, quand elle existe
@@ -38,7 +39,7 @@ Sept rubriques. Chacune a un **choix** (ce que le créateur a choisi dans le stu
 | `ton` | `choix` : adjectifs (5 au plus) ; `cible` (à qui il parle) ; `tutoiement` (oui/non) ; `texte` |
 | `musique` | `choix` : `aucune`, `douce`, `rythmee` ou `energique` ; `volume` (0 à 1, sous la voix) ; `texte` |
 
-Plus `prenom` et `majLe` (date de la dernière modification). Police par défaut : Bricolage Grotesque. **Instrument Sans et DM Sans sont refusées.**
+Plus `prenom`, `majLe` (date de la dernière modification) et, facultatif, `profil` : ce que le créateur a dit pendant l'accueil avec Cerise (`objectif`, `plateformes`, `niveau`, `temps`, `texte`). À chaque enregistrement, le studio réécrit aussi `ma-da/DA.md`, la même DA en phrases : lis-le pour aller vite, `da.json` fait foi. Police par défaut : Bricolage Grotesque. **Instrument Sans et DM Sans sont refusées.**
 
 ## `videos-montees/<nom>/projet.json` : un montage
 

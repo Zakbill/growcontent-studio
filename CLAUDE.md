@@ -8,17 +8,17 @@ Réponds et écris en français. Dans les textes de l'interface, on tutoie le cr
 - Claude (Claude Code, sur l'ordinateur du créateur) fait le montage en local, **sans clé API** : il utilise l'abonnement Claude du créateur.
 - Le studio sert à **voir et retoucher** ce que Claude a monté. Il tourne en local (http://localhost:4401), rien n'est hébergé.
 - Le studio et Claude échangent uniquement par des **fichiers** dans le dossier Growcontent du créateur (par défaut `~/Growcontent`) :
-  - `ma-da/` : la direction artistique (couleurs, polices, `ma-da.json`) ;
+  - `ma-da/` : la direction artistique (`da.json`, et `DA.md`, la même en texte pour Claude) ;
   - `rushs/` : les vidéos brutes ;
   - `videos-montees/` : les vidéos rendues ;
   - `demandes/` : ce que le studio demande à Claude ;
   - `reponses/` : ce que Claude répond ;
   - `carrousels/` : les carrousels ;
-  - `.growcontent/` : données internes (projets de montage, transcriptions, réglages).
+  - `.growcontent/` : données internes (battement du studio, transcriptions).
 
 ## Expérience voulue (décision de Zak, 21 déc. 2026)
 
-Le créateur doit avoir l'impression de **créer sa vraie DA** et d'**entrer dans son propre espace**, configuré pour lui. D'où l'accueil en conversation avec Cerise (la mascotte, `app/public/mascotte-cerise.webp`) : elle pose quelques questions, puis annonce ce qu'elle fait (« Je prépare ton studio », « Je configure ta charte graphique »…) avant d'ouvrir le studio personnalisé. Ce que le créateur choisit pendant l'accueil est écrit dans `ma-da/` et sert ensuite à Claude. La version de l'ancien dépôt est décrite dans `docs/accueil-cerise.md`.
+Le créateur doit avoir l'impression de **créer sa vraie DA** et d'**entrer dans son propre espace**, configuré pour lui. D'où l'accueil en conversation avec Cerise (la mascotte, `app/public/mascotte-cerise.webp`) : elle pose quelques questions, puis annonce ce qu'elle fait (« Je prépare ton studio », « Je configure ta charte graphique »…) avant d'ouvrir le studio personnalisé. Ce que le créateur choisit pendant l'accueil est écrit dans `ma-da/` et sert ensuite à Claude. Code : `app/src/accueil/` (conversation, aperçu téléphone, préparation). « Ma charte » dans l'en-tête résume la DA et rouvre les blocs avec « Modifier ma DA ».
 
 ## Structure du dépôt (npm workspaces)
 

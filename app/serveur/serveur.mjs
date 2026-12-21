@@ -209,6 +209,7 @@ async function api(req, res, url) {
       const propre = rel.replace(/\\/g, "/").replace(/^\/+/, "");
       const sorte = sorteDeChemin(propre);
       if (sorte === "reponse") await ecrireReponse(DOSSIER, await corpsJson(req));
+      else if (sorte === "da") await ecrireDa(DOSSIER, await corpsJson(req)); // écrit aussi ma-da/DA.md
       else if (sorte !== null) await ecrireJson(DOSSIER, propre, await corpsJson(req));
       if (sorte !== null) await veille.connu(propre);
       else {

@@ -35,7 +35,7 @@ export function Montage({ projet, da, src }: MontageProps) {
           const dur = Math.max(4, Math.round(((fin ?? b + 0.25) - a) * FPS));
           return (
             <Sequence key={l.debut} from={Math.round(a * FPS)} durationInFrames={dur} layout="none">
-              <SousTitre mots={mots.map((m) => ({ ...m, t: (versMontee(segs, m.t0) ?? a) - a }))} da={da} style={projet.sousTitres.style} />
+              <SousTitre mots={mots.map((m) => ({ ...m, t: (versMontee(segs, m.t0) ?? a) - a }))} da={da} style={projet.sousTitres.style} position={da.sousTitres?.position} majuscules={da.sousTitres?.majuscules} />
             </Sequence>
           );
         })}
@@ -65,9 +65,10 @@ export function Montage({ projet, da, src }: MontageProps) {
   );
 }
 
-type MotAffiche = { texte: string; fort?: boolean; surligne?: boolean; t: number; i: number };
+export type MotAffiche = { texte: string; fort?: boolean; surligne?: boolean; t: number; i: number };
 
-function SousTitre({ mots, da, style }: { mots: MotAffiche[]; da: Da; style: number }) {
+/** Sous-titres d'une ligne. `position` et `majuscules` viennent de la DA (bas, en casse normale par défaut). */
+export function SousTitre({ mots, da, style, position = "bas", majuscules = false }: { mots: MotAffiche[]; da: Da; style: number; position?: "haut" | "milieu" | "bas"; majuscules?: boolean }) {
   const f = useCurrentFrame();
   const { width } = useVideoConfig();
   const u = width / 1080; // unité : 1 px d'une vidéo 1080 de large
@@ -76,9 +77,17 @@ function SousTitre({ mots, da, style }: { mots: MotAffiche[]; da: Da; style: num
   const visibles = style === 2 ? mots.filter((m) => f >= m.t * FPS) : mots;
   const bloc = style === 1;
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 520 * u }}>
+    <AbsoluteFill
+      style={{
+        justifyContent: position === "haut" ? "flex-start" : position === "milieu" ? "center" : "flex-end",
+        alignItems: "center",
+        paddingTop: position === "haut" ? 420 * u : 0,
+        paddingBottom: position === "bas" ? 520 * u : 0,
+      }}
+    >
       <div
         style={{
+          textTransform: majuscules ? "uppercase" : undefined,
           opacity: entree,
           transform: `translateY(${(1 - entree) * 14 * u}px)`,
           maxWidth: 900 * u,

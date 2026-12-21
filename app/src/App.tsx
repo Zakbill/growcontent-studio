@@ -24,6 +24,8 @@ import type { Da as DaFichier } from "@growcontent/contrat";
 import { FPS, dureeMontee, nouveauProjet, segments, tc, uid, versMontee, versOrigine, type Mot, type Projet } from "./projet";
 import { Panneaux, retirerBafouillages, type Onglet } from "./panneaux";
 import { Frise } from "./frise";
+import { Bienvenue, Nuancier } from "./accueil/Bienvenue";
+import { MUSIQUES, RYTHMES, SOUS_TITRES } from "./accueil/modele";
 
 interface Etat {
   dossier: string;
@@ -31,6 +33,7 @@ interface Etat {
   videos: { nom: string; taille: number }[];
   projets: { id: string; nom: string; fichier: string }[];
   da: DaFichier | null;
+  daErreur?: string;
   /** Version de chaque vidéo (date de modification), pour recharger celles qui changent. Rempli en direct. */
   versions?: Record<string, number>;
 }
@@ -86,11 +89,20 @@ export function App() {
     pr.ouvrir(p);
   };
 
-  const [theme, setTheme] = useTheme(da);
+  const [theme, setTheme] = useTheme();
+  const [modifierDa, setModifierDa] = useState(false);
+  const daEnregistree = (d: DaFichier) => {
+    setEtat((e) => (e ? { ...e, da: d, daErreur: undefined } : e));
+    setModifierDa(false);
+  };
+  const rush = etat?.videos[0] ? urlVideo("/media/", etat.videos[0].nom) : undefined;
   let vue: React.ReactNode;
   if (erreur) vue = <Plein>{erreur}</Plein>;
-  else if (!etat) vue = <Plein>Ouverture de ton éditeur…</Plein>;
-  else if (!pr.projet) vue = <Accueil etat={etat} onOuvrir={ouvrirProjet} onCreer={creer} onRecharger={charger} />;
+  else if (!etat) vue = <Plein>Ouverture de ton studio…</Plein>;
+  // Première ouverture (pas encore de DA) : l'accueil avec Cerise.
+  else if (!etat.da) vue = <Bienvenue mode="accueil" daExistante={null} rush={rush} onFini={daEnregistree} />;
+  else if (modifierDa) vue = <Bienvenue mode="modifier" daExistante={etat.da} rush={rush} onFini={daEnregistree} onAnnuler={() => setModifierDa(false)} />;
+  else if (!pr.projet) vue = <Accueil etat={etat} da={etat.da} onModifierDa={() => setModifierDa(true)} onOuvrir={ouvrirProjet} onCreer={creer} onRecharger={charger} />;
   else vue = <Editeur key={pr.projet.id} pr={pr} da={da} etat={etat} onFermer={() => (pr.ouvrir(null), charger())} onOuvrir={ouvrirProjet} onCreer={creer} theme={{ valeur: theme, changer: setTheme }} />;
   return (
     <TooltipProvider>
@@ -117,6 +129,45 @@ function Logo() {
   );
 }
 
+/** Résumé de la charte du créateur, depuis l'en-tête, avec « Modifier ma DA ». Ses couleurs sont montrées, jamais appliquées à l'interface. */
+function MaCharte({ da, onModifier }: { da: DaFichier; onModifier: () => void }) {
+  const c = da.couleurs;
+  const st = SOUS_TITRES.find((s) => s.k === da.sousTitres.choix);
+  const lignes: [string, string][] = [
+    ["Couleurs", c.choix === "perso" ? "Mes couleurs" : c.choix],
+    ["Polices", da.polices.titre.famille === da.polices.corps.famille ? da.polices.titre.famille : `${da.polices.titre.famille} et ${da.polices.corps.famille}`],
+    ["Sous-titres", st?.k === "aucun" ? st.label : `${st?.label ?? ""}, en ${da.sousTitres.position}`],
+    ["Rythme", RYTHMES.find((r) => r.k === da.rythme.choix)?.label ?? ""],
+    ["Musique", MUSIQUES.find((m) => m.k === da.musique.choix)?.label ?? ""],
+  ];
+  return (
+    <Menu>
+      <MenuDeclencheur asChild>
+        <Button variant="ghost" className="h-9 rounded-full px-3.5 text-[13.5px]">
+          <IcoTheme /> Ma charte
+        </Button>
+      </MenuDeclencheur>
+      <MenuContenu align="end" className="w-[300px] rounded-[16px] p-2">
+        <div className="flex flex-col gap-3 px-2 pt-2 pb-1">
+          <Nuancier couleurs={[c.signature, c.douce, c.claire, c.fonce]} className="h-8" />
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+            {lignes.map(([k, v]) => (
+              <div key={k} className="contents">
+                <dt className="text-white/45">{k}</dt>
+                <dd className="text-white/85">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <MenuSep />
+        <MenuItem onSelect={onModifier} className="px-2 py-2 text-[13.5px]">
+          Modifier ma DA
+        </MenuItem>
+      </MenuContenu>
+    </Menu>
+  );
+}
+
 /** Copie des vidéos déposées dans rushs/, une par une. Renvoie le nombre de vidéos copiées. */
 async function deposerVideos(fichiers: File[]): Promise<number> {
   let n = 0;
@@ -129,7 +180,21 @@ async function deposerVideos(fichiers: File[]): Promise<number> {
   return n;
 }
 
-function Accueil({ etat, onOuvrir, onCreer, onRecharger }: { etat: Etat; onOuvrir: (id: string) => void; onCreer: (f: string) => void; onRecharger: () => void }) {
+function Accueil({
+  etat,
+  da,
+  onModifierDa,
+  onOuvrir,
+  onCreer,
+  onRecharger,
+}: {
+  etat: Etat;
+  da: DaFichier;
+  onModifierDa: () => void;
+  onOuvrir: (id: string) => void;
+  onCreer: (f: string) => void;
+  onRecharger: () => void;
+}) {
   const [survol, setSurvol] = useState(false);
   const [copie, setCopie] = useState(false);
   const vide = !etat.videos.length && !etat.projets.length;
@@ -158,9 +223,12 @@ function Accueil({ etat, onOuvrir, onCreer, onRecharger }: { etat: Etat; onOuvri
         <a href="/" aria-label="Accueil" className="flex items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
           <Logo />
         </a>
+        <div className="ml-auto">
+          <MaCharte da={da} onModifier={onModifierDa} />
+        </div>
       </header>
       <div className="mx-auto flex w-full max-w-[880px] flex-1 flex-col px-6 py-10">
-        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Tes vidéos</h1>
+        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">{da.prenom ? `Tes vidéos, ${da.prenom}` : "Tes vidéos"}</h1>
         {vide ? (
           <Empty
             onDragOver={(e) => (e.preventDefault(), setSurvol(true))}

@@ -26,6 +26,16 @@ export const DaSchema = z.object({
   version: z.literal(1),
   prenom: z.string().max(80).default(""),
   majLe: dateIso,
+  /** Ce que le créateur a dit de lui pendant l'accueil avec Cerise (facultatif). */
+  profil: z
+    .object({
+      objectif: z.string().max(200),
+      plateformes: z.array(z.string().min(1).max(60)).max(8),
+      niveau: z.string().max(200),
+      temps: z.string().max(200),
+      texte: texteLibre,
+    })
+    .optional(),
   couleurs: z.object({
     /** Nom de la palette du catalogue (ex. « Cerise »), ou « perso ». */
     choix: z.string().min(1),
