@@ -30,7 +30,9 @@ Le créateur doit avoir l'impression de **créer sa vraie DA** et d'**entrer dan
 - `site/` : page de vente (étape 13).
 - `docs/` : documentation.
 
-Commandes : `npm install`, `npm start` (studio sur http://localhost:4401), `npm run dev`, `npm run typecheck`, `npm test` (Vitest). Une GitHub Action lance typecheck et tests à chaque push.
+Le studio sort sur Mac et Windows dès la V1 : chemins toujours construits avec `path` et `os.homedir()`, jamais de « / » écrit en dur ; la CI tourne sur les deux systèmes.
+
+Commandes : `npm install`, `npm start` (studio sur http://localhost:4401), `npm run dev`, `npm run typecheck`, `npm test` (Vitest). Une GitHub Action lance typecheck, tests et build à chaque push, sur macOS et Windows.
 
 ## Secrets
 

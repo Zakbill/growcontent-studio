@@ -38,7 +38,8 @@ export function cheminDans(dossier: string, rel: string): string {
  * Valide un contenu pour un chemin du dossier. Renvoie le contenu validé (valeurs par défaut comprises),
  * ou le contenu tel quel si le chemin n'est pas un fichier du contrat. Lève ErreurContrat sinon.
  */
-export function valider(rel: string, donnees: unknown): unknown {
+export function valider(chemin: string, donnees: unknown): unknown {
+  const rel = chemin.replace(/\\/g, "/").replace(/^\/+/, "");
   const sorte = sorteDeChemin(rel);
   if (sorte === null) return donnees;
   if (sorte === "inconnu") throw new ErreurContrat(`${rel} : ce fichier n'a pas sa place dans le contrat (voir docs/contrat.md)`);

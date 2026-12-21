@@ -9,9 +9,9 @@ import http from "node:http";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
-import { exec } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { dossierGrowcontent, ouvrir } from "./plateforme.mjs";
+import { creerFlux, surveiller } from "./surveillance.mjs";
 // Contrat de fichiers (TypeScript lu directement par Node) : tout fichier écrit ici est validé.
 import { BATTEMENT_MS, sorteDeChemin } from "../../packages/contrat/src/schemas.ts";
 import {
@@ -33,7 +33,7 @@ import {
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const apiSeule = process.argv.includes("--api");
 const PORT = Number(process.env.PORT || (apiSeule ? 4402 : 4401));
-const DOSSIER = path.resolve(process.env.DOSSIER || path.join(os.homedir(), "Growcontent"));
+const DOSSIER = dossierGrowcontent();
 const STUDIO = path.join(ici, "..", "dist"); // construit par `npm run build`
 
 /** Sous-dossiers d'échange entre le studio et Claude. */
@@ -105,6 +105,9 @@ function cheminEchange(rel) {
 async function api(req, res, url) {
   const p = url.pathname;
 
+  // Flux en direct : le studio est prévenu de chaque changement dans le dossier.
+  if (p === "/api/evenements") return flux.gerer(req, res);
+
   if (p === "/api/etat") {
     const videos = (await fsp.readdir(RUSHS, { withFileTypes: true }))
       .filter((d) => d.isFile() && VIDEO.test(d.name))
@@ -122,7 +125,11 @@ async function api(req, res, url) {
 
   // DA : ma-da/da.json
   if (p === "/api/da") {
-    if (req.method === "PUT") return json(res, 200, { ok: true, da: await ecrireDa(DOSSIER, await corpsJson(req)) });
+    if (req.method === "PUT") {
+      const da = await ecrireDa(DOSSIER, await corpsJson(req));
+      await veille.connu("ma-da/da.json");
+      return json(res, 200, { ok: true, da });
+    }
     const da = await lireDa(DOSSIER);
     return da ? json(res, 200, da) : json(res, 404, { erreur: "pas encore de DA" });
   }
@@ -135,6 +142,7 @@ async function api(req, res, url) {
       const projet = await corpsJson(req);
       if (projet?.id !== id) throw new ErreurContrat("l'id du projet ne correspond pas à l'adresse");
       await ecrireProjet(DOSSIER, projet);
+      await veille.connu(`videos-montees/${id}/projet.json`);
       return json(res, 200, { ok: true });
     }
     const projet = await lireProjet(DOSSIER, id);
@@ -145,7 +153,9 @@ async function api(req, res, url) {
   if (p === "/api/demandes") {
     if (req.method === "POST") {
       const { type, message, projet, fichiers } = await corpsJson(req);
-      return json(res, 201, await nouvelleDemande(DOSSIER, { type, message, projet, fichiers }));
+      const demande = await nouvelleDemande(DOSSIER, { type, message, projet, fichiers });
+      await veille.connu(`demandes/${demande.id}.json`);
+      return json(res, 201, demande);
     }
     return json(res, 200, { demandes: await listerDemandes(DOSSIER) });
   }
@@ -186,8 +196,7 @@ async function api(req, res, url) {
     const d = url.searchParams.get("dossier") || "";
     if (!SOUS_DOSSIERS.includes(d)) return json(res, 400, { erreur: "dossier inconnu" });
     const cible = path.join(DOSSIER, d);
-    const ouvrir = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
-    exec(`${ouvrir} ${JSON.stringify(cible)}`);
+    ouvrir(cible);
     return json(res, 200, { ok: true });
   }
 
@@ -197,9 +206,11 @@ async function api(req, res, url) {
     const rel = url.searchParams.get("chemin") || "";
     const f = cheminEchange(rel);
     if (req.method === "PUT") {
-      const sorte = sorteDeChemin(rel);
+      const propre = rel.replace(/\\/g, "/").replace(/^\/+/, "");
+      const sorte = sorteDeChemin(propre);
       if (sorte === "reponse") await ecrireReponse(DOSSIER, await corpsJson(req));
-      else if (sorte !== null) await ecrireJson(DOSSIER, rel, await corpsJson(req));
+      else if (sorte !== null) await ecrireJson(DOSSIER, propre, await corpsJson(req));
+      if (sorte !== null) await veille.connu(propre);
       else {
         await fsp.mkdir(path.dirname(f), { recursive: true });
         await fsp.writeFile(f + ".tmp", await octets(req));
@@ -225,8 +236,15 @@ async function api(req, res, url) {
   json(res, 404, { erreur: "inconnu" });
 }
 
+// Surveillance du dossier : chaque changement valide part en direct vers les studios ouverts.
+const flux = creerFlux();
+const veille = surveiller(DOSSIER, (ev) => flux.envoyer(ev), { journal: (m) => console.warn(`  ${m}`) });
+
 // Battement : .growcontent/etat.json réécrit toutes les 10 s, pour que Claude sache que le studio est ouvert.
-const battre = () => ecrireBattement(DOSSIER, { version: VERSION, port: PORT, pid: process.pid }).catch((e) => console.error("battement :", e.message));
+const battre = () =>
+  ecrireBattement(DOSSIER, { version: VERSION, port: PORT, pid: process.pid })
+    .then(() => veille.connu(".growcontent/etat.json"))
+    .catch((e) => console.error("battement :", e.message));
 await battre();
 setInterval(battre, BATTEMENT_MS).unref();
 
@@ -257,7 +275,6 @@ http
     const adresse = `http://localhost:${PORT}`;
     console.log(`\n  Studio Growcontent prêt : ${adresse}\n  Dossier : ${DOSSIER}\n`);
     if (!apiSeule && !process.env.SANS_NAVIGATEUR) {
-      const ouvrir = process.platform === "darwin" ? "open" : process.platform === "win32" ? 'start ""' : "xdg-open";
-      exec(`${ouvrir} ${adresse}`);
+      ouvrir(adresse);
     }
   });

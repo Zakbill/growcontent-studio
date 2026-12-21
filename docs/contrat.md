@@ -89,9 +89,10 @@ Tant qu'il n'y a pas de réponse, la demande est « en attente ».
 
 Le serveur local (`app/serveur/serveur.mjs`) passe par ces mêmes fonctions et répond `422` avec un message clair à tout contenu invalide.
 
+- `GET /api/evenements` : flux en direct (Server-Sent Events). Chaque changement dans le dossier arrive sous la forme `event: changement` avec `{ type, chemin, donnees }` : `type` vaut `da`, `projet`, `demande`, `reponse` ou `etat` (fichier validé), `video` (avec `modifie`) ou `supprime`. Un fichier invalide ou à moitié écrit n'est jamais annoncé. Le studio se met à jour seul.
 - `GET /api/etat` : rushs, projets, DA.
 - `GET|PUT /api/da` : `ma-da/da.json`.
 - `GET|PUT /api/projets/<nom>` : `videos-montees/<nom>/projet.json`.
 - `GET /api/demandes`, `POST /api/demandes` ({ `type`, `message`, `projet?`, `fichiers?` } : identifiant et date posés par le studio), `GET /api/demandes/<id>` (la demande, sa réponse et son statut).
-- `POST /api/rushs?nom=<fichier>` : copie une vidéo dans `rushs/`. `POST /api/ouvrir?dossier=rushs` : ouvre le dossier dans le Finder.
+- `POST /api/rushs?nom=<fichier>` : copie une vidéo dans `rushs/`. `POST /api/ouvrir?dossier=rushs` : ouvre le dossier dans le Finder (Mac) ou l'Explorateur (Windows).
 - `GET|PUT|DELETE /api/fichiers?chemin=<chemin relatif>` : tout fichier des dossiers d'échange. Les fichiers du contrat y sont validés aussi.

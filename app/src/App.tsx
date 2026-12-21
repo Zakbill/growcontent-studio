@@ -18,6 +18,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { THEMES, useTheme } from "./theme";
 import { Montage } from "./Montage";
 import { useProjet } from "./historique";
+import { urlVideo, useDirect } from "./direct";
 import { DA_CERISE, daDepuisContrat, type Da } from "./da";
 import type { Da as DaFichier } from "@growcontent/contrat";
 import { FPS, dureeMontee, nouveauProjet, segments, tc, uid, versMontee, versOrigine, type Mot, type Projet } from "./projet";
@@ -30,6 +31,8 @@ interface Etat {
   videos: { nom: string; taille: number }[];
   projets: { id: string; nom: string; fichier: string }[];
   da: DaFichier | null;
+  /** Version de chaque vidéo (date de modification), pour recharger celles qui changent. Rempli en direct. */
+  versions?: Record<string, number>;
 }
 
 export function App() {
@@ -41,10 +44,29 @@ export function App() {
   const charger = useCallback(() => {
     fetch("/api/etat")
       .then((r) => r.json())
-      .then(setEtat)
+      .then((e: Etat) => setEtat((avant) => ({ ...e, versions: avant?.versions })))
       .catch(() => setErreur("Le serveur local ne répond pas. Relance l'éditeur."));
   }, []);
   useEffect(charger, [charger]);
+
+  // En direct : quand Claude modifie un fichier du dossier, le studio se met à jour sans recharger la page.
+  const projetOuvert = pr.projet?.id;
+  useDirect((ev) => {
+    if (ev.type === "etat" || ev.type === "demande") return;
+    if (ev.type === "projet" && ev.donnees.id === projetOuvert) {
+      pr.modifier(() => ev.donnees);
+      toast("Ton montage vient d'être mis à jour.");
+    }
+    if (ev.type === "reponse") {
+      if (ev.donnees.statut === "termine") toast.success(ev.donnees.message || "C'est prêt.");
+      else if (ev.donnees.erreur) toast.error(ev.donnees.erreur);
+    }
+    if (ev.type === "video") {
+      setEtat((e) => (e ? { ...e, versions: { ...e.versions, [ev.chemin]: ev.modifie } } : e));
+      if (ev.chemin.startsWith("videos-montees/")) return;
+    }
+    charger();
+  });
 
   const ouvrirProjet = async (id: string) => {
     const p = (await (await fetch(`/api/projets/${id}`)).json()) as Projet;
@@ -206,7 +228,7 @@ type Inspecteur = "script" | "sousTitres" | "publier";
 
 function Editeur({ pr, da, etat, onFermer, onOuvrir, onCreer, theme }: { pr: PR; da: Da; etat: Etat; onFermer: () => void; onOuvrir: (id: string) => void; onCreer: (f: string) => void; theme: { valeur: string; changer: (t: (typeof THEMES)[number]["k"]) => void } }) {
   const projet = pr.projet!;
-  const src = `/media/${encodeURIComponent(projet.video.fichier)}`;
+  const src = urlVideo("/media/", projet.video.fichier, etat.versions?.[`rushs/${projet.video.fichier}`]);
   const segs = useMemo(() => segments(projet), [projet]);
   const duree = Math.max(1 / FPS, dureeMontee(segs));
   const total = Math.max(1, Math.round(duree * FPS));
