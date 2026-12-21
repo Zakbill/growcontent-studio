@@ -5,3 +5,10 @@ dist/
 .DS_Store
 *.log
 .wrangler/
+
+# Rushs et vidéos de la page de vente : jamais dans le dépôt public
+Videos page de vente/
+*.mov
+*.MOV
+*.mp4
+!app/public/**/*.mp4
