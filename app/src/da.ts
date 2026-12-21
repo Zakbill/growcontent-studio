@@ -1,0 +1,40 @@
+// La DA de la créatrice, telle que l'éditeur l'utilise. Elle vient de son compte du studio
+// (ou du fichier ma-da.json de son dossier) ; à défaut, la palette Cerise.
+import { FONT_CHOICES, PAL, hexToRgb, rgbToHex } from "@growcontent/catalogue";
+
+export interface Da {
+  prenom?: string;
+  signature: string;
+  fonce: string;
+  douce: string;
+  claire: string;
+  titre: { css: string; weight: number; upper?: boolean };
+  texte: { css: string; weight: number };
+}
+
+export const INTER = "'Inter Variable', Inter, system-ui, sans-serif";
+
+function melange(hex: string, avec: string, part: number): string {
+  const a = hexToRgb(hex);
+  const b = hexToRgb(avec);
+  return rgbToHex(...(a.map((v, i) => Math.round(v * (1 - part) + b[i] * part)) as [number, number, number]));
+}
+
+/** Construit la DA à partir des réglages enregistrés par le studio (palette, couleurs perso, polices). */
+export function daDepuisStudio(s: { prenom?: string; pal?: number; c1?: string; c2?: string; c3?: string; font?: number; font2?: number }): Da {
+  const pal = s.pal !== undefined && s.pal >= 0 ? PAL[s.pal] : undefined;
+  const [c1, c2, c3] = pal ? pal.colors : [s.c1 || "#6B0B0C", s.c2 || "#FFF8CA", s.c3 || "#2D120D"];
+  const ft = FONT_CHOICES[s.font ?? 0] ?? FONT_CHOICES[0];
+  const fx = s.font2 !== undefined && s.font2 >= 0 ? FONT_CHOICES[s.font2] : undefined;
+  return {
+    prenom: s.prenom,
+    signature: c1,
+    fonce: c3,
+    douce: pal?.accents[0] ?? melange(c1, "#ffffff", 0.55),
+    claire: c2,
+    titre: { css: ft.css, weight: ft.weight, upper: ft.upper },
+    texte: fx ? { css: fx.css, weight: fx.weight } : { css: INTER, weight: 600 },
+  };
+}
+
+export const DA_CERISE: Da = daDepuisStudio({ pal: 0, font: 7, font2: -1 });

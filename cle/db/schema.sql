@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY, prenom TEXT, created INTEGER, state TEXT, source TEXT);
+CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY, hash TEXT, expires INTEGER, tries INTEGER DEFAULT 0, sent INTEGER);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, email TEXT, expires INTEGER);
+ALTER TABLE users ADD COLUMN products TEXT DEFAULT 'studio';
+CREATE TABLE IF NOT EXISTS licences(cle TEXT PRIMARY KEY, email TEXT NOT NULL, cree INTEGER, revoquee INTEGER DEFAULT 0);
+CREATE INDEX IF NOT EXISTS licences_email ON licences(email);
+CREATE TABLE IF NOT EXISTS activations(cle TEXT NOT NULL, appareil TEXT NOT NULL, nom TEXT, premiere INTEGER, derniere INTEGER, PRIMARY KEY(cle, appareil));

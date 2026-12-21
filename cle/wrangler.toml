@@ -1,0 +1,8 @@
+name = "studio-growithcarlita"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gwc-studio"
+database_id = "31f84c46-b906-4905-a0b5-df43ce36ad44"

@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+/* Inter ne sert plus qu'au texte de la vidéo (DA par défaut), jamais à l'interface. */
+@import "@fontsource-variable/inter";
+@import "@fontsource/instrument-serif";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/anton";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/caveat";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/syne";
+
+/* Thèmes de l'interface (au choix de la créatrice, attribut data-theme sur <html>).
+   « blanc » est la couleur du texte : claire sur les thèmes sombres, encre sur le thème clair.
+   Les polices et couleurs de sa DA ne servent qu'à la vidéo.
+   Charte : police Bricolage Grotesque, cerise #9E1B32 pour les actions uniquement. */
+:root,
+[data-theme="noir"] {
+  --fond: #1c1b1f;
+  --s1: #27262b;
+  --s2: #302f35;
+  --pop: #2c2b30;
+  --blanc: #f5f2f0;
+  --accent: #9e1b32;
+  --accent-fort: #b3233d;
+  --accent-doux: #f3dcd5;
+  --sur-accent-doux: #1c0a0b;
+  --tete: #ff5a6e;
+}
+
+[data-theme="bordeaux"] {
+  --fond: #140a0c;
+  --s1: #1c1012;
+  --s2: #24151a;
+  --pop: #251519;
+  --blanc: #ffffff;
+  --accent: #9e1b32;
+  --accent-fort: #b3233d;
+  --accent-doux: #f3dcd5;
+  --sur-accent-doux: #1c0a0b;
+  --tete: #ff5a6e;
+  color-scheme: dark;
+}
+[data-theme="graphite"] {
+  --fond: #111113;
+  --s1: #18181b;
+  --s2: #202024;
+  --pop: #232327;
+  --blanc: #ffffff;
+  --accent: #9e1b32;
+  --accent-fort: #b3233d;
+  --accent-doux: #e4e4e7;
+  --sur-accent-doux: #111113;
+  --tete: #ff5a6e;
+  color-scheme: dark;
+}
+[data-theme="clair"] {
+  --fond: #f3eeea;
+  --s1: #fbf8f5;
+  --s2: #ffffff;
+  --pop: #ffffff;
+  --blanc: #1c0a0b;
+  --accent: #9e1b32;
+  --accent-fort: #861629;
+  --accent-doux: #f3dcd5;
+  --sur-accent-doux: #1c0a0b;
+  --tete: #d6334a;
+  color-scheme: light;
+}
+/* « Ma DA » : thème sombre dont l'accent vient de la couleur signature (variables posées en JS). */
+
+@theme inline {
+  --color-white: var(--blanc);
+  --color-ink: #1c0a0b;
+  --color-ink-2: #2e1214;
+  --color-rose: var(--accent);
+  --color-poudre: var(--accent-doux);
+  --color-sur-poudre: var(--sur-accent-doux);
+  --color-sable: #efe6dd;
+  --color-creme: #f8f3ee;
+  --color-fond: var(--fond);
+  --color-tete: var(--tete);
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  /* Jetons shadcn/ui */
+  --color-background: var(--fond);
+  --color-foreground: var(--blanc);
+  --color-popover: var(--pop);
+  --color-popover-foreground: var(--blanc);
+  --color-primary: var(--accent);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--s2);
+  --color-secondary-foreground: var(--blanc);
+  --color-muted: var(--s2);
+  --color-muted-foreground: color-mix(in srgb, var(--blanc) 52%, transparent);
+  --color-accent: color-mix(in srgb, var(--blanc) 8%, transparent);
+  --color-accent-foreground: var(--blanc);
+  --color-destructive: #e5484d;
+  --color-border: color-mix(in srgb, var(--blanc) 9%, transparent);
+  --color-input: color-mix(in srgb, var(--blanc) 12%, transparent);
+  --color-ring: var(--accent-doux);
+  --radius: 6px;
+}
+
+html, body, #app { height: 100%; }
+body { margin: 0; background: var(--fond); color: var(--blanc); font-family: var(--font-sans); font-size: 13px; -webkit-font-smoothing: antialiased; }
+.cadre, .s0 { background: var(--fond); }
+.s1 { background: var(--s1); }
+.s2 { background: var(--s2); }
+.trait { border-color: color-mix(in srgb, var(--blanc) 7%, transparent); }
+.tnum { font-variant-numeric: tabular-nums; }
+.hachures { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 60%, transparent) 0 5px, rgba(0, 0, 0, 0.35) 5px 10px); }
+::-webkit-scrollbar { height: 8px; width: 8px; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--blanc) 14%, transparent); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }

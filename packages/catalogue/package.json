@@ -1,0 +1,15 @@
+{
+  "name": "@growcontent/catalogue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Effets, animations, palettes et polices de Growcontent, partagés par le studio et l'éditeur.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./effets": "./src/effets.ts",
+    "./animations": "./src/animations.ts",
+    "./da": "./src/da.ts",
+    "./couleurs": "./src/couleurs.ts",
+    "./sons": "./src/sons.ts"
+  }
+}

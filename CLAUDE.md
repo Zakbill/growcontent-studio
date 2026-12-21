@@ -1,0 +1,42 @@
+# Growcontent Studio
+
+Réponds et écris en français. Dans les textes de l'interface, on tutoie le créateur.
+
+## Le produit
+
+- Pour les créateurs qui parlent face caméra et publient des vidéos courtes (Reels, TikTok, Shorts) de 1 min 30 au plus.
+- Claude (Claude Code, sur l'ordinateur du créateur) fait le montage en local, **sans clé API** : il utilise l'abonnement Claude du créateur.
+- Le studio sert à **voir et retoucher** ce que Claude a monté. Il tourne en local (http://localhost:4401), rien n'est hébergé.
+- Le studio et Claude échangent uniquement par des **fichiers** dans le dossier Growcontent du créateur (par défaut `~/Growcontent`) :
+  - `ma-da/` : la direction artistique (couleurs, polices, `ma-da.json`) ;
+  - `rushs/` : les vidéos brutes ;
+  - `videos-montees/` : les vidéos rendues ;
+  - `demandes/` : ce que le studio demande à Claude ;
+  - `reponses/` : ce que Claude répond ;
+  - `carrousels/` : les carrousels ;
+  - `.growcontent/` : données internes (projets de montage, transcriptions, réglages).
+
+## Structure du dépôt (npm workspaces)
+
+- `app/` : le studio (Vite + React 19 + Tailwind 4 + Remotion 4.0.550, composants dans `src/ui/`, sons dans `public/sons/`) et son serveur local `app/serveur/` (sert le studio, les vidéos et une petite API de lecture/écriture des fichiers du dossier Growcontent).
+- `packages/catalogue/` : seule source des palettes, polices, effets, animations et sons.
+- `pack/` : CLAUDE.md du créateur, commande `/growcontent`, méthode de montage (étape 5).
+- `cle/` : clé de licence et ventes Systeme.io sur Cloudflare (étape 10). Repris de l'ancien dépôt, pas encore branché.
+- `site/` : page de vente (étape 13).
+- `docs/` : documentation.
+
+Commandes : `npm install`, `npm start` (studio sur http://localhost:4401), `npm run dev`, `npm run typecheck`, `npm test` (Vitest). Une GitHub Action lance typecheck et tests à chaque push.
+
+## Secrets
+
+Aucune clé ni secret dans le dépôt, jamais (il est public). Les secrets de Cloudflare vivent dans Cloudflare. La clé de licence Prestige UI Pro est dans Infisical, **jamais dans le dépôt**.
+
+## Règles de design
+
+- Composants : uniquement shadcn/ui et Prestige UI (registre shadcn `@prestige`).
+- Police de l'interface : Bricolage Grotesque (auto-hébergée, `@fontsource-variable/bricolage-grotesque`).
+- Interdits : les polices Instrument Sans et DM Sans ; les pastilles et petits points de couleur pour signaler un état ; le texte isolé hors d'un contrôle ou d'un panneau.
+- Minimaliste et premium, « comme un outil Apple ». Une seule action principale par écran.
+- Couleur cerise `#9E1B32` pour les actions uniquement.
+- Thème sombre par défaut : fond `#1C1B1F`, panneaux `#27262B`.
+- Les polices et couleurs de la DA du créateur ne servent qu'à la vidéo, jamais à l'interface.

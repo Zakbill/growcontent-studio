@@ -1,0 +1,17 @@
+{
+  "name": "growcontent-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Growcontent Studio : Claude monte les vidéos face caméra en local, le studio sert à les voir et les retoucher.",
+  "workspaces": [
+    "app",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w app",
+    "build": "npm run build -w app",
+    "start": "npm start -w app",
+    "typecheck": "npm run typecheck -w app",
+    "test": "npm test -w app"
+  }
+}
