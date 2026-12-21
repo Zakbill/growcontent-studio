@@ -25,14 +25,14 @@ Le créateur doit avoir l'impression de **créer sa vraie DA** et d'**entrer dan
 - `app/` : le studio (Vite + React 19 + Tailwind 4 + Remotion 4.0.550, composants dans `src/ui/`, sons dans `public/sons/`) et son serveur local `app/serveur/` (sert le studio, les vidéos et une petite API de lecture/écriture des fichiers du dossier Growcontent).
 - `packages/catalogue/` : seule source des palettes, polices, effets, animations et sons.
 - `packages/contrat/` : le contrat de fichiers du dossier Growcontent (schémas zod, lecture et écriture validées). Lis `docs/contrat.md` avant de lire ou d'écrire un fichier du dossier.
-- `pack/` : CLAUDE.md du créateur, commande `/growcontent`, méthode de montage (étape 5).
+- `pack/` : le pack Claude (voir `pack/README.md`) : CLAUDE.md du créateur, commande `/growcontent`, méthode de montage en scripts Node (transcription locale, coupes, `projet.json`, rendu Remotion à -14 LUFS). Le rendu réutilise `app/src/Montage.tsx` : ce que montre le studio est ce qui est rendu. Points à reprendre plus tard : `docs/a-revoir.md`.
 - `cle/` : clé de licence et ventes Systeme.io sur Cloudflare (étape 10). Repris de l'ancien dépôt, pas encore branché.
 - `site/` : page de vente (étape 13).
 - `docs/` : documentation.
 
 Le studio sort sur Mac et Windows dès la V1 : chemins toujours construits avec `path` et `os.homedir()`, jamais de « / » écrit en dur ; la CI tourne sur les deux systèmes.
 
-Commandes : `npm install`, `npm start` (studio sur http://localhost:4401), `npm run dev`, `npm run typecheck`, `npm test` (Vitest). Une GitHub Action lance typecheck, tests et build à chaque push, sur macOS et Windows.
+Commandes : `npm install`, `npm start` (studio sur http://localhost:4401), `npm run dev`, `npm run installer` (pack dans le dossier Growcontent), `npm run monter -- <rush>`, `npm run typecheck`, `npm test` (Vitest). Une GitHub Action lance typecheck, tests et build à chaque push, sur macOS et Windows.
 
 ## Secrets
 

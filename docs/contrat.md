@@ -20,6 +20,7 @@ Le studio et Claude ne se parlent que par des fichiers, dans le dossier Growcont
   reponses/<horodatage>.json         ce que Claude répond, avec le statut
   carrousels/                        les carrousels
   .growcontent/etat.json             le battement du studio (toutes les 10 s)
+  .growcontent/claude.json           le battement de Claude pendant /growcontent (toutes les 10 s)
   .growcontent/transcriptions/       transcriptions des rushs (interne au studio)
 ```
 
@@ -85,6 +86,10 @@ Tant qu'il n'y a pas de réponse, la demande est « en attente ».
 ## `.growcontent/etat.json` : le battement
 
 Écrit par le studio toutes les 10 secondes tant qu'il est ouvert : `battement` (date), `studio` (`version`, `port`, `pid`). Si le battement date de plus de 30 secondes, le studio est fermé. Claude ne l'écrit jamais.
+
+## `.growcontent/claude.json` : le battement de Claude
+
+Écrit par la veille de `/growcontent` (`pack/methode/veiller.ts`) toutes les 10 secondes : `battement` (date) et `travail` (ce que Claude fait, « Je monte lisbonne.mp4 », vide s'il attend). Si le battement date de plus de 30 secondes, Claude n'écoute plus (`claudeEcoute`). Le studio ne l'écrit jamais. Fonctions : `lireEtatClaude`, `ecrireBattementClaude`.
 
 ## API du studio
 

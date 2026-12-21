@@ -17,14 +17,15 @@ describe("segments", () => {
     ]);
   });
 
-  it("retire les blancs plus longs que blancsMax, en gardant une petite marge", () => {
+  it("retire les blancs plus longs que blancsMax, en gardant 3 images d'air", () => {
     const p = { ...nouveauProjet("rush.mp4", 5), blancsMax: 0.6, mots: [mot(0, 1, "Salut"), mot(4, 5, "toi")] };
     const s = segments(p);
     expect(s).toHaveLength(2);
-    expect(s[0]).toEqual({ o0: 0, o1: 1.12, m0: 0 });
-    expect(s[1].o0).toBeCloseTo(3.88);
+    expect(s[0].o0).toBe(0);
+    expect(s[0].o1).toBeCloseTo(1.1);
+    expect(s[1].o0).toBeCloseTo(3.9);
     expect(s[1].o1).toBe(5);
-    expect(s[1].m0).toBeCloseTo(1.12);
+    expect(s[1].m0).toBeCloseTo(1.1);
   });
 
   it("laisse les blancs plus courts que blancsMax", () => {

@@ -1,0 +1,29 @@
+{
+  "name": "@growcontent/pack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Le pack Claude : CLAUDE.md du créateur, commande /growcontent et méthode de montage (transcription, coupes, projet.json, rendu MP4).",
+  "type": "module",
+  "scripts": {
+    "monter": "node methode/monter.ts",
+    "installer": "node methode/installer.ts",
+    "veiller": "node methode/veiller.ts",
+    "essai": "node methode/essai.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@growcontent/catalogue": "*",
+    "@growcontent/contrat": "*",
+    "@huggingface/transformers": "^4.3.2",
+    "@remotion/bundler": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "ffmpeg-static": "^5.3.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "5.8.2",
+    "vitest": "^3.2.4"
+  }
+}

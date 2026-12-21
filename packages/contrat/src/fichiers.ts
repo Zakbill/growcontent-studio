@@ -12,6 +12,7 @@ import {
   type Da,
   type Demande,
   type Etat,
+  type EtatClaude,
   type Projet,
   type Reponse,
   type Statut,
@@ -181,3 +182,10 @@ export const CHEMIN_ETAT = ".growcontent/etat.json";
 export const lireEtat = (dossier: string) => lire<Etat>(dossier, CHEMIN_ETAT);
 export const ecrireBattement = (dossier: string, studio: Etat["studio"], quand = new Date()) =>
   ecrireJson(dossier, CHEMIN_ETAT, { version: 1, battement: quand.toISOString(), studio }) as Promise<Etat>;
+
+// ---------- Battement de Claude ----------
+
+export const CHEMIN_CLAUDE = ".growcontent/claude.json";
+export const lireEtatClaude = (dossier: string) => lire<EtatClaude>(dossier, CHEMIN_CLAUDE);
+export const ecrireBattementClaude = (dossier: string, travail = "", quand = new Date()) =>
+  ecrireJson(dossier, CHEMIN_CLAUDE, { version: 1, battement: quand.toISOString(), travail }) as Promise<EtatClaude>;

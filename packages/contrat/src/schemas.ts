@@ -206,8 +206,21 @@ export function studioOuvert(etat: Etat, maintenant: Date = new Date()): boolean
 
 // ---------- Quel schéma pour quel chemin ----------
 
-export type Sorte = "da" | "projet" | "demande" | "reponse" | "etat";
-export const SCHEMAS = { da: DaSchema, projet: ProjetSchema, demande: DemandeSchema, reponse: ReponseSchema, etat: EtatSchema } as const;
+// ---------- .growcontent/claude.json ----------
+
+/** Battement de Claude, écrit par la commande /growcontent toutes les 10 s pendant qu'elle surveille le dossier. */
+export const EtatClaudeSchema = z.object({
+  version: z.literal(1),
+  battement: dateIso,
+  /** Ce que Claude fait en ce moment (« Je monte lisbonne.mp4 »), vide s'il attend. */
+  travail: z.string().max(300).default(""),
+});
+export type EtatClaude = z.infer<typeof EtatClaudeSchema>;
+/** Claude surveille le dossier si son battement date de moins de 30 s. */
+export const claudeEcoute = (e: EtatClaude, maintenant: Date = new Date()) => maintenant.getTime() - new Date(e.battement).getTime() <= STUDIO_FERME_APRES_MS;
+
+export type Sorte = "da" | "projet" | "demande" | "reponse" | "etat" | "claude";
+export const SCHEMAS = { da: DaSchema, projet: ProjetSchema, demande: DemandeSchema, reponse: ReponseSchema, etat: EtatSchema, claude: EtatClaudeSchema } as const;
 
 /**
  * Sorte de fichier du contrat pour un chemin relatif au dossier Growcontent, ou null si le chemin n'est pas
@@ -218,6 +231,7 @@ export function sorteDeChemin(rel: string): Sorte | "inconnu" | null {
   const c = rel.replace(/\\/g, "/").replace(/^\/+/, "");
   if (c === "ma-da/da.json") return "da";
   if (c === ".growcontent/etat.json") return "etat";
+  if (c === ".growcontent/claude.json") return "claude";
   let m = c.match(/^videos-montees\/([^/]+)\/projet\.json$/);
   if (m) return NOM_PROJET.test(m[1]) ? "projet" : "inconnu";
   m = c.match(/^(demandes|reponses)\/([^/]+)\.json$/);

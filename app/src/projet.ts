@@ -19,7 +19,7 @@ export function segments(p: Projet): Segment[] {
   const mots = p.mots;
   for (const m of mots) if (m.coupe) retirer.push([m.t0, m.t1]);
   if (p.blancsMax > 0) {
-    const marge = 0.12;
+    const marge = 3 / FPS; // 3 images d'air gardées autour de la parole
     let prec = 0;
     for (const m of mots) {
       if (m.t0 - prec > p.blancsMax) retirer.push([prec + marge, m.t0 - marge]);

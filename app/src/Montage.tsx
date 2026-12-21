@@ -1,6 +1,6 @@
 // La vidéo montée, en composition Remotion. Le même composant sert à l'aperçu en direct (Player)
 // et, plus tard, au rendu MP4 sur l'ordinateur de la créatrice : ce qu'elle voit est ce qu'elle exporte.
-import { AbsoluteFill, Html5Audio as Audio, Easing, Html5Video, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Html5Audio as Audio, Easing, Html5Video, OffthreadVideo, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { ANIMS, SONS, type Anim } from "@growcontent/catalogue";
 import type { Da } from "./da";
 import { FPS, lignes, segments, versMontee, type AnimPose, type Projet } from "./projet";
@@ -9,9 +9,17 @@ export interface MontageProps {
   projet: Projet;
   da: Da;
   src: string;
+  /** Rendu MP4 (pack Claude) : vidéo image par image, sons pris dans `sons`. */
+  rendu?: boolean;
+  /** Adresse du dossier des sons (par défaut, ceux du studio). */
+  sons?: string;
 }
 
-export function Montage({ projet, da, src }: MontageProps) {
+/** Dossier des sons du studio (Vite). Ailleurs (rendu MP4), l'adresse est passée en propriété. */
+const SONS_STUDIO = `${(import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/"}sons/`;
+
+export function Montage({ projet, da, src, rendu = false, sons = SONS_STUDIO }: MontageProps) {
+  const Video = rendu ? OffthreadVideo : Html5Video;
   const segs = segments(projet);
   const lgn = lignes(projet);
   return (
@@ -19,7 +27,7 @@ export function Montage({ projet, da, src }: MontageProps) {
       {segs.map((s, i) => (
         <Sequence key={i} from={Math.round(s.m0 * FPS)} durationInFrames={Math.max(1, Math.round((s.o1 - s.o0) * FPS))} layout="none">
           <AbsoluteFill>
-            <Html5Video src={src} trimBefore={Math.round(s.o0 * FPS)} style={{ width: "100%", height: "100%", objectFit: "cover" }} pauseWhenBuffering />
+            <Video src={src} trimBefore={Math.round(s.o0 * FPS)} style={{ width: "100%", height: "100%", objectFit: "cover" }} {...(rendu ? {} : { pauseWhenBuffering: true })} />
           </AbsoluteFill>
         </Sequence>
       ))}
@@ -57,7 +65,7 @@ export function Montage({ projet, da, src }: MontageProps) {
         if (a === null || !son) return null;
         return (
           <Sequence key={s.id} from={Math.round(a * FPS)} durationInFrames={Math.max(2, Math.round(son.duree * FPS))} layout="none">
-            <Audio src={`${import.meta.env.BASE_URL}sons/${son.id}.mp3`} />
+            <Audio src={`${sons}${son.id}.mp3`} />
           </Sequence>
         );
       })}
