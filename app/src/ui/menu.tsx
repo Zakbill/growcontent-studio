@@ -19,7 +19,7 @@ export function MenuContenu({ className, ...p }: React.ComponentProps<typeof D.C
 export function MenuItem({ className, destructif, ...p }: React.ComponentProps<typeof D.Item> & { destructif?: boolean }) {
   return <D.Item data-variant={destructif ? "destructive" : undefined} className={cn(item, className)} {...p} />;
 }
-export const MenuLabel = ({ className, ...p }: React.ComponentProps<typeof D.Label>) => <D.Label className={cn("px-2 py-1 text-[10.5px] font-semibold tracking-[0.1em] text-white/40 uppercase", className)} {...p} />;
+export const MenuLabel = ({ className, ...p }: React.ComponentProps<typeof D.Label>) => <D.Label className={cn("px-2 py-1 text-[12px] font-semibold text-white/50", className)} {...p} />;
 export const MenuSep = () => <D.Separator className="-mx-1 my-1 h-px bg-border" />;
 export function MenuRaccourci({ children }: { children: React.ReactNode }) {
   return <span className="ml-auto pl-4 text-[11px] text-white/40">{children}</span>;

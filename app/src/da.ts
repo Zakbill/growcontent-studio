@@ -1,6 +1,7 @@
 // La DA de la créatrice, telle que l'éditeur l'utilise. Elle vient de son compte du studio
 // (ou du fichier ma-da.json de son dossier) ; à défaut, la palette Cerise.
 import { FONT_CHOICES, PAL, hexToRgb, rgbToHex } from "@growcontent/catalogue";
+import type { Da as DaContrat } from "@growcontent/contrat";
 
 export interface Da {
   prenom?: string;
@@ -34,6 +35,25 @@ export function daDepuisStudio(s: { prenom?: string; pal?: number; c1?: string; 
     claire: c2,
     titre: { css: ft.css, weight: ft.weight, upper: ft.upper },
     texte: fx ? { css: fx.css, weight: fx.weight } : { css: INTER, weight: 600 },
+  };
+}
+
+/** Pile CSS d'une police : celle du catalogue si on la connaît, sinon son nom. */
+function pile(famille: string): string {
+  const f = FONT_CHOICES.find((x) => x.family.toLowerCase() === famille.toLowerCase());
+  return f ? f.css : `'${famille.replace(/'/g, "")}', system-ui, sans-serif`;
+}
+
+/** Construit la DA à partir de ma-da/da.json (contrat de fichiers). */
+export function daDepuisContrat(d: DaContrat): Da {
+  return {
+    prenom: d.prenom,
+    signature: d.couleurs.signature,
+    fonce: d.couleurs.fonce,
+    douce: d.couleurs.douce,
+    claire: d.couleurs.claire,
+    titre: { css: pile(d.polices.titre.famille), weight: d.polices.titre.graisse },
+    texte: { css: pile(d.polices.corps.famille), weight: d.polices.corps.graisse },
   };
 }
 

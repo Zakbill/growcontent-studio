@@ -1,39 +1,9 @@
 // Le projet de montage : un simple objet de données, sauvegardé dans le dossier de la créatrice.
 // La vidéo n'est jamais modifiée : on décrit ce qu'il faut garder, mettre en valeur et ajouter.
 
-export interface Mot {
-  t0: number; // début, en secondes (vidéo d'origine)
-  t1: number; // fin
-  texte: string;
-  fort?: boolean; // affiché en grand sous la ligne
-  surligne?: boolean;
-  coupe?: boolean; // passage retiré du montage
-  finLigne?: boolean; // retour à la ligne forcé après ce mot
-}
-export interface AnimPose {
-  id: string;
-  anim: string; // id du catalogue (« a-… »)
-  t0: number; // en secondes, vidéo d'origine
-  duree: number;
-  texte?: string;
-}
-export interface SonPose {
-  id: string;
-  son: string; // id de la bibliothèque de sons
-  t: number;
-}
-export interface Projet {
-  version: 1;
-  id: string;
-  nom: string;
-  video: { fichier: string; duree: number; largeur?: number; hauteur?: number };
-  mots: Mot[];
-  animations: AnimPose[];
-  sons: SonPose[];
-  sousTitres: { style: number; actifs: boolean };
-  /** Retire automatiquement les blancs de plus de ce nombre de secondes (0 = jamais). */
-  blancsMax: number;
-}
+// Les types du projet viennent du contrat de fichiers (videos-montees/<nom>/projet.json).
+import type { Projet, Mot } from "@growcontent/contrat";
+export type { Projet, Mot, AnimPose, SonPose } from "@growcontent/contrat";
 
 export const FPS = 30;
 export const uid = () => Math.random().toString(36).slice(2, 9);

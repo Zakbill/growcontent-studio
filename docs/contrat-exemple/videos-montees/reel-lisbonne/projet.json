@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "reel-lisbonne",
+  "nom": "Mes 3 spots à Lisbonne",
+  "video": { "fichier": "lisbonne.mp4", "duree": 4.2, "largeur": 1080, "hauteur": 1920 },
+  "mots": [
+    { "t0": 0.1, "t1": 0.5, "texte": "Mes" },
+    { "t0": 0.5, "t1": 0.8, "texte": "trois" },
+    { "t0": 0.8, "t1": 1.3, "texte": "spots", "fort": true },
+    { "t0": 1.3, "t1": 1.6, "texte": "euh", "coupe": true },
+    { "t0": 1.7, "t1": 2.0, "texte": "à" },
+    { "t0": 2.0, "t1": 2.7, "texte": "Lisbonne.", "surligne": true, "finLigne": true }
+  ],
+  "animations": [{ "id": "k3d9x2a", "anim": "a-etages", "t0": 0, "duree": 2.5, "texte": "Mes 3 spots" }],
+  "sons": [{ "id": "p0q8w1z", "son": "whoosh", "t": 0.8 }],
+  "sousTitres": { "style": 0, "actifs": true },
+  "blancsMax": 0.4
+}

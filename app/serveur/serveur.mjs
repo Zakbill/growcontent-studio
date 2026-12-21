@@ -12,6 +12,23 @@ import path from "node:path";
 import os from "node:os";
 import { exec } from "node:child_process";
 import { fileURLToPath } from "node:url";
+// Contrat de fichiers (TypeScript lu directement par Node) : tout fichier écrit ici est validé.
+import { BATTEMENT_MS, sorteDeChemin } from "../../packages/contrat/src/schemas.ts";
+import {
+  ErreurContrat,
+  cheminDans,
+  ecrireBattement,
+  ecrireDa,
+  ecrireJson,
+  ecrireProjet,
+  ecrireReponse,
+  lireDa,
+  lireProjet,
+  listerDemandes,
+  listerProjets,
+  nouvelleDemande,
+  suivreDemande,
+} from "../../packages/contrat/src/fichiers.ts";
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const apiSeule = process.argv.includes("--api");
@@ -24,13 +41,12 @@ export const SOUS_DOSSIERS = ["ma-da", "rushs", "videos-montees", "demandes", "r
 const RUSHS = path.join(DOSSIER, "rushs");
 const MONTEES = path.join(DOSSIER, "videos-montees");
 const PRIVE = path.join(DOSSIER, ".growcontent");
-const MA_DA = path.join(DOSSIER, "ma-da", "ma-da.json");
+const VERSION = JSON.parse(fs.readFileSync(path.join(ici, "..", "package.json"), "utf8")).version;
 
 const VIDEO = /\.(mp4|mov|m4v|webm)$/i;
 const TYPES = { ".html": "text/html; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".webp": "image/webp", ".ico": "image/x-icon", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".woff2": "font/woff2", ".woff": "font/woff", ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/mp4", ".webm": "video/webm", ".json": "application/json" };
 
 for (const d of SOUS_DOSSIERS) await fsp.mkdir(path.join(DOSSIER, d), { recursive: true });
-await fsp.mkdir(path.join(PRIVE, "projets"), { recursive: true });
 await fsp.mkdir(path.join(PRIVE, "transcriptions"), { recursive: true });
 
 /** Empêche de sortir du dossier autorisé (« ../ »). */
@@ -40,27 +56,28 @@ function dans(base, nom) {
   return p;
 }
 const json = (res, code, data) => (res.writeHead(code, { "content-type": "application/json; charset=utf-8" }), res.end(JSON.stringify(data)));
-const corps = (req) =>
+const octets = (req) =>
   new Promise((ok, ko) => {
-    let b = "";
-    req.on("data", (c) => (b += c));
-    req.on("end", () => ok(b));
+    const b = [];
+    req.on("data", (c) => b.push(c));
+    req.on("end", () => ok(Buffer.concat(b)));
     req.on("error", ko);
   });
+const corps = async (req) => (await octets(req)).toString("utf8");
+/** Corps JSON de la requête ; refusé s'il n'est pas du JSON. */
+const corpsJson = async (req) => {
+  try {
+    return JSON.parse(await corps(req));
+  } catch {
+    throw new ErreurContrat("le contenu envoyé n'est pas un JSON valide");
+  }
+};
 const lireJson = async (p) => JSON.parse(await fsp.readFile(p, "utf8"));
 const ecrire = async (f, data) => {
   await fsp.mkdir(path.dirname(f), { recursive: true });
   await fsp.writeFile(f + ".tmp", typeof data === "string" ? data : JSON.stringify(data, null, 1));
   await fsp.rename(f + ".tmp", f);
 };
-const lireSi = async (f) => {
-  try {
-    return await lireJson(f);
-  } catch {
-    return null;
-  }
-};
-const idSur = (id) => (/^[a-z0-9-]{1,40}$/i.test(id) ? id : null);
 
 function envoyerFichier(req, res, fichier, statut = 200) {
   const st = fs.statSync(fichier);
@@ -92,29 +109,50 @@ async function api(req, res, url) {
     const videos = (await fsp.readdir(RUSHS, { withFileTypes: true }))
       .filter((d) => d.isFile() && VIDEO.test(d.name))
       .map((d) => ({ nom: d.name, taille: fs.statSync(path.join(RUSHS, d.name)).size }));
-    const projets = [];
-    for (const f of await fsp.readdir(path.join(PRIVE, "projets"))) {
-      if (!f.endsWith(".json")) continue;
-      try {
-        const pr = await lireJson(path.join(PRIVE, "projets", f));
-        projets.push({ id: pr.id, nom: pr.nom, fichier: pr.video?.fichier, modifie: fs.statSync(path.join(PRIVE, "projets", f)).mtimeMs });
-      } catch {}
+    const projets = (await listerProjets(DOSSIER)).map(({ projet, modifie }) => ({ id: projet.id, nom: projet.nom, fichier: projet.video.fichier, modifie }));
+    let da = null;
+    let daErreur;
+    try {
+      da = await lireDa(DOSSIER);
+    } catch (e) {
+      daErreur = e.message;
     }
-    projets.sort((a, b) => b.modifie - a.modifie);
-    return json(res, 200, { dossier: DOSSIER, rushes: RUSHS, videos, projets, da: await lireSi(MA_DA) });
+    return json(res, 200, { dossier: DOSSIER, rushes: RUSHS, videos, projets, da, daErreur });
   }
 
+  // DA : ma-da/da.json
+  if (p === "/api/da") {
+    if (req.method === "PUT") return json(res, 200, { ok: true, da: await ecrireDa(DOSSIER, await corpsJson(req)) });
+    const da = await lireDa(DOSSIER);
+    return da ? json(res, 200, da) : json(res, 404, { erreur: "pas encore de DA" });
+  }
+
+  // Projets de montage : videos-montees/<id>/projet.json
   const mp = p.match(/^\/api\/projets\/([^/]+)$/);
   if (mp) {
-    const id = idSur(mp[1]);
-    if (!id) return json(res, 400, { erreur: "identifiant invalide" });
-    const f = path.join(PRIVE, "projets", `${id}.json`);
+    const id = decodeURIComponent(mp[1]);
     if (req.method === "PUT") {
-      await ecrire(f, JSON.parse(await corps(req)));
+      const projet = await corpsJson(req);
+      if (projet?.id !== id) throw new ErreurContrat("l'id du projet ne correspond pas à l'adresse");
+      await ecrireProjet(DOSSIER, projet);
       return json(res, 200, { ok: true });
     }
-    if (!fs.existsSync(f)) return json(res, 404, { erreur: "projet introuvable" });
-    return json(res, 200, await lireJson(f));
+    const projet = await lireProjet(DOSSIER, id);
+    return projet ? json(res, 200, projet) : json(res, 404, { erreur: "projet introuvable" });
+  }
+
+  // Demandes à Claude et leurs réponses
+  if (p === "/api/demandes") {
+    if (req.method === "POST") {
+      const { type, message, projet, fichiers } = await corpsJson(req);
+      return json(res, 201, await nouvelleDemande(DOSSIER, { type, message, projet, fichiers }));
+    }
+    return json(res, 200, { demandes: await listerDemandes(DOSSIER) });
+  }
+  const md = p.match(/^\/api\/demandes\/([^/]+)$/);
+  if (md) {
+    const suivi = await suivreDemande(DOSSIER, decodeURIComponent(md[1]));
+    return suivi ? json(res, 200, suivi) : json(res, 404, { erreur: "demande introuvable" });
   }
 
   if (p === "/api/transcription") {
@@ -122,7 +160,7 @@ async function api(req, res, url) {
     dans(RUSHS, fichier);
     const f = path.join(PRIVE, "transcriptions", `${path.basename(fichier)}.json`);
     if (req.method === "PUT") {
-      await ecrire(f, await corps(req));
+      await ecrire(f, await corpsJson(req));
       return json(res, 200, { ok: true });
     }
     if (req.method === "POST") {
@@ -132,11 +170,41 @@ async function api(req, res, url) {
     return json(res, 200, await lireJson(f));
   }
 
-  // Fichiers d'échange avec Claude : GET lit un fichier ou liste un dossier, PUT écrit, DELETE supprime.
+  // Vidéo déposée dans le studio : copiée telle quelle dans rushs/ (en flux, sans tout charger en mémoire).
+  if (p === "/api/rushs" && req.method === "POST") {
+    const nom = path.basename(url.searchParams.get("nom") || "");
+    if (!VIDEO.test(nom)) return json(res, 400, { erreur: "seules les vidéos mp4, mov, m4v et webm sont acceptées" });
+    const f = dans(RUSHS, nom);
+    const tmp = `${f}.${process.pid}.tmp`;
+    await new Promise((ok, ko) => req.pipe(fs.createWriteStream(tmp)).on("finish", ok).on("error", ko));
+    await fsp.rename(tmp, f);
+    return json(res, 201, { ok: true, nom });
+  }
+
+  // Ouvre un dossier d'échange dans le Finder (ou l'explorateur de fichiers).
+  if (p === "/api/ouvrir" && req.method === "POST") {
+    const d = url.searchParams.get("dossier") || "";
+    if (!SOUS_DOSSIERS.includes(d)) return json(res, 400, { erreur: "dossier inconnu" });
+    const cible = path.join(DOSSIER, d);
+    const ouvrir = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
+    exec(`${ouvrir} ${JSON.stringify(cible)}`);
+    return json(res, 200, { ok: true });
+  }
+
+  // Fichiers d'échange : GET lit un fichier ou liste un dossier, PUT écrit, DELETE supprime.
+  // Les fichiers du contrat (docs/contrat.md) sont validés : un contenu invalide est refusé.
   if (p === "/api/fichiers") {
-    const f = cheminEchange(url.searchParams.get("chemin"));
+    const rel = url.searchParams.get("chemin") || "";
+    const f = cheminEchange(rel);
     if (req.method === "PUT") {
-      await ecrire(f, await corps(req));
+      const sorte = sorteDeChemin(rel);
+      if (sorte === "reponse") await ecrireReponse(DOSSIER, await corpsJson(req));
+      else if (sorte !== null) await ecrireJson(DOSSIER, rel, await corpsJson(req));
+      else {
+        await fsp.mkdir(path.dirname(f), { recursive: true });
+        await fsp.writeFile(f + ".tmp", await octets(req));
+        await fsp.rename(f + ".tmp", f);
+      }
       return json(res, 200, { ok: true });
     }
     if (req.method === "DELETE") {
@@ -157,6 +225,11 @@ async function api(req, res, url) {
   json(res, 404, { erreur: "inconnu" });
 }
 
+// Battement : .growcontent/etat.json réécrit toutes les 10 s, pour que Claude sache que le studio est ouvert.
+const battre = () => ecrireBattement(DOSSIER, { version: VERSION, port: PORT, pid: process.pid }).catch((e) => console.error("battement :", e.message));
+await battre();
+setInterval(battre, BATTEMENT_MS).unref();
+
 http
   .createServer(async (req, res) => {
     try {
@@ -175,7 +248,8 @@ http
       if (!fs.existsSync(f)) return json(res, 503, { erreur: "Studio pas encore construit : lance `npm run build`." });
       envoyerFichier(req, res, f);
     } catch (e) {
-      json(res, e.code === 403 ? 403 : 500, { erreur: String(e.message || e) });
+      const code = e instanceof ErreurContrat || e.code === 422 ? e.code : e.code === 403 ? 403 : 500;
+      json(res, code, { erreur: String(e.message || e) });
     }
   })
   // Par défaut, seul l'ordinateur lui-même a accès au studio.

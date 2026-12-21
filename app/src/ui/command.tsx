@@ -29,7 +29,7 @@ export function Palette({ ouvert, onOuvert, children, placeholder }: { ouvert: b
 }
 export function PaletteGroupe({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
-    <C.Group heading={titre} className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-[0.1em] [&_[cmdk-group-heading]]:text-white/40 [&_[cmdk-group-heading]]:uppercase">
+    <C.Group heading={titre} className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[12px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-white/50">
       {children}
     </C.Group>
   );

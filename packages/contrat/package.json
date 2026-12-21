@@ -1,0 +1,23 @@
+{
+  "name": "@growcontent/contrat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contrat de fichiers du dossier Growcontent : schémas zod, lecture et écriture validées.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fichiers": "./src/fichiers.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "5.8.2",
+    "vitest": "^3.2.4"
+  }
+}

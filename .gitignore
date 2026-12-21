@@ -5,3 +5,6 @@ dist/
 .DS_Store
 *.log
 .wrangler/
+
+# Montages de la page de vente : une autre session s'en occupe, jamais dans le dépôt
+Videos page de vente/

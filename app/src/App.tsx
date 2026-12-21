@@ -14,10 +14,12 @@ import { Fenetre, FenetreContenu } from "./ui/dialog";
 import { Palette, PaletteGroupe, PaletteItem } from "./ui/command";
 import { Notifications, toast } from "./ui/toaster";
 import { Kbd } from "./ui/kbd";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./ui/empty";
 import { THEMES, useTheme } from "./theme";
 import { Montage } from "./Montage";
 import { useProjet } from "./historique";
-import { DA_CERISE, daDepuisStudio, type Da } from "./da";
+import { DA_CERISE, daDepuisContrat, type Da } from "./da";
+import type { Da as DaFichier } from "@growcontent/contrat";
 import { FPS, dureeMontee, nouveauProjet, segments, tc, uid, versMontee, versOrigine, type Mot, type Projet } from "./projet";
 import { Panneaux, retirerBafouillages, type Onglet } from "./panneaux";
 import { Frise } from "./frise";
@@ -27,14 +29,14 @@ interface Etat {
   rushes: string;
   videos: { nom: string; taille: number }[];
   projets: { id: string; nom: string; fichier: string }[];
-  da: Record<string, unknown> | null;
+  da: DaFichier | null;
 }
 
 export function App() {
   const [etat, setEtat] = useState<Etat | null>(null);
   const [erreur, setErreur] = useState("");
   const pr = useProjet();
-  const da: Da = useMemo(() => (etat?.da ? ("signature" in etat.da ? (etat.da as unknown as Da) : daDepuisStudio(etat.da)) : DA_CERISE), [etat?.da]);
+  const da: Da = useMemo(() => (etat?.da ? daDepuisContrat(etat.da) : DA_CERISE), [etat?.da]);
 
   const charger = useCallback(() => {
     fetch("/api/etat")
@@ -66,7 +68,7 @@ export function App() {
   let vue: React.ReactNode;
   if (erreur) vue = <Plein>{erreur}</Plein>;
   else if (!etat) vue = <Plein>Ouverture de ton éditeur…</Plein>;
-  else if (!pr.projet) vue = <Accueil etat={etat} onOuvrir={ouvrirProjet} onCreer={creer} />;
+  else if (!pr.projet) vue = <Accueil etat={etat} onOuvrir={ouvrirProjet} onCreer={creer} onRecharger={charger} />;
   else vue = <Editeur key={pr.projet.id} pr={pr} da={da} etat={etat} onFermer={() => (pr.ouvrir(null), charger())} onOuvrir={ouvrirProjet} onCreer={creer} theme={{ valeur: theme, changer: setTheme }} />;
   return (
     <TooltipProvider>
@@ -80,69 +82,121 @@ function Plein({ children }: { children: React.ReactNode }) {
   return <div className="cadre grid h-full place-items-center p-6 text-center text-[15px] text-white/80">{children}</div>;
 }
 
-function Marque() {
-  return <span className="grid size-5 place-items-center rounded-[5px] bg-gradient-to-br from-[var(--accent-fort)] to-[var(--accent)] text-[10px] font-bold text-[#fff] shadow-[inset_0_1px_0_rgba(255,255,255,.2)]">G</span>;
+function Marque({ taille = 28 }: { taille?: number }) {
+  return <img src="/mascotte-cerise.webp" alt="" width={taille} height={taille} className="block shrink-0 object-contain" style={{ width: taille, height: taille }} />;
 }
 
-function Logo({ petit }: { petit?: boolean }) {
+function Logo() {
   return (
-    <p className="flex items-center gap-2.5">
+    <span className="flex items-center gap-2.5 leading-none">
       <Marque />
-      <span className={`${petit ? "text-[13px]" : "text-[15px]"} font-semibold tracking-[-0.01em]`}>Growcontent</span>
-      <span className="text-[10.5px] font-medium tracking-[0.18em] text-white/45">MONTAGE</span>
-    </p>
+      <span className="text-[18px] font-semibold tracking-[-0.01em]">Growcontent</span>
+    </span>
   );
 }
 
-function Accueil({ etat, onOuvrir, onCreer }: { etat: Etat; onOuvrir: (id: string) => void; onCreer: (f: string) => void }) {
+/** Copie des vidéos déposées dans rushs/, une par une. Renvoie le nombre de vidéos copiées. */
+async function deposerVideos(fichiers: File[]): Promise<number> {
+  let n = 0;
+  for (const f of fichiers) {
+    if (!/\.(mp4|mov|m4v|webm)$/i.test(f.name)) continue;
+    const r = await fetch(`/api/rushs?nom=${encodeURIComponent(f.name)}`, { method: "POST", body: f });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erreur || "copie impossible");
+    n++;
+  }
+  return n;
+}
+
+function Accueil({ etat, onOuvrir, onCreer, onRecharger }: { etat: Etat; onOuvrir: (id: string) => void; onCreer: (f: string) => void; onRecharger: () => void }) {
+  const [survol, setSurvol] = useState(false);
+  const [copie, setCopie] = useState(false);
+  const vide = !etat.videos.length && !etat.projets.length;
+
+  const deposer = async (e: React.DragEvent) => {
+    e.preventDefault();
+    setSurvol(false);
+    const fichiers = [...e.dataTransfer.files];
+    setCopie(true);
+    try {
+      const n = await deposerVideos(fichiers);
+      if (n) toast.success(n > 1 ? `${n} vidéos ajoutées à tes rushs` : "Vidéo ajoutée à tes rushs");
+      else toast.error("Glisse une vidéo (mp4, mov, m4v ou webm).");
+      onRecharger();
+    } catch (err) {
+      toast.error(`La vidéo n'a pas pu être copiée : ${(err as Error).message}`);
+    } finally {
+      setCopie(false);
+    }
+  };
+  const ouvrirDossier = () => fetch("/api/ouvrir?dossier=rushs", { method: "POST" }).catch(() => toast.error("Impossible d'ouvrir le dossier."));
+
   return (
-    <div className="cadre min-h-full">
-      <header className="s1 trait flex h-12 items-center gap-1 border-b px-3">
-        <Button variant="ghost" size="sm" asChild className="gap-2 px-1.5">
-          <a href="/" aria-label="Retour au studio">
-            <Logo petit />
-          </a>
-        </Button>
+    <div className="cadre flex min-h-full flex-col">
+      <header className="s1 trait flex h-14 shrink-0 items-center border-b px-4">
+        <a href="/" aria-label="Accueil" className="flex items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
+          <Logo />
+        </a>
       </header>
-      <div className="mx-auto max-w-[880px] px-6 py-10">
-        <h1 className="text-[24px] font-semibold tracking-[-0.02em]">Qu&apos;est-ce qu&apos;on monte aujourd&apos;hui ?</h1>
-        <p className="mt-1.5 text-[13px] text-white/55">
-          Tes vidéos viennent de <span className="text-white/80">{etat.rushes}</span>. Ajoute un fichier dans ce dossier, puis recharge la page.
-        </p>
-        {etat.projets.length > 0 && (
-          <>
-            <Rubrique>Tes montages</Rubrique>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {etat.projets.map((p) => (
-                <Button key={p.id} variant="secondary" onClick={() => onOuvrir(p.id)} className="h-auto flex-col items-start gap-0.5 rounded-lg px-3.5 py-3 text-left">
-                  <span className="block text-[13px] font-medium">{p.nom}</span>
-                  <span className="text-[11.5px] font-normal text-white/45">{p.fichier}</span>
-                </Button>
-              ))}
-            </div>
-          </>
-        )}
-        <Rubrique>Nouvelle vidéo</Rubrique>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {etat.videos.length ? (
-            etat.videos.map((v) => (
-              <Button key={v.nom} variant="secondary" onClick={() => onCreer(v.nom)} className="h-auto justify-start gap-3 rounded-lg px-3.5 py-3 text-left">
-                <Film className="size-4 shrink-0 text-poudre" />
-                <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{v.nom}</span>
-                <span className="tnum text-[11.5px] font-normal text-white/40">{(v.taille / 1e6).toFixed(0)} Mo</span>
+      <div className="mx-auto flex w-full max-w-[880px] flex-1 flex-col px-6 py-10">
+        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Tes vidéos</h1>
+        {vide ? (
+          <Empty
+            onDragOver={(e) => (e.preventDefault(), setSurvol(true))}
+            onDragLeave={() => setSurvol(false)}
+            onDrop={deposer}
+            className={`s1 mt-6 transition-colors ${survol ? "ring-2 ring-[var(--accent)] ring-inset" : ""}`}
+          >
+            <EmptyHeader>
+              <EmptyMedia>
+                <Marque taille={120} />
+              </EmptyMedia>
+              <EmptyTitle>Dépose ton premier rush</EmptyTitle>
+              <EmptyDescription>Glisse une vidéo ici, ou ajoute-la dans ton dossier rushs. Claude la montera à tes couleurs.</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button size="default" onClick={ouvrirDossier} disabled={copie} className="h-10 rounded-full px-5 text-[14px]">
+                {copie ? "Copie en cours…" : "Ouvrir le dossier rushs"}
               </Button>
-            ))
-          ) : (
-            <p className="text-[13px] text-white/55">Aucune vidéo dans ce dossier pour l&apos;instant.</p>
-          )}
-        </div>
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <div onDragOver={(e) => e.preventDefault()} onDrop={deposer}>
+            {etat.projets.length > 0 && (
+              <>
+                <Rubrique>Tes montages</Rubrique>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {etat.projets.map((p) => (
+                    <Button key={p.id} variant="secondary" onClick={() => onOuvrir(p.id)} className="h-auto flex-col items-start gap-0.5 rounded-lg px-3.5 py-3 text-left">
+                      <span className="block text-[13px] font-medium">{p.nom}</span>
+                      <span className="text-[11.5px] font-normal text-white/45">{p.fichier}</span>
+                    </Button>
+                  ))}
+                </div>
+              </>
+            )}
+            {etat.videos.length > 0 && (
+              <>
+                <Rubrique>À monter</Rubrique>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {etat.videos.map((v) => (
+                    <Button key={v.nom} variant="secondary" onClick={() => onCreer(v.nom)} className="h-auto justify-start gap-3 rounded-lg px-3.5 py-3 text-left">
+                      <Film className="size-4 shrink-0 text-poudre" />
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{v.nom}</span>
+                      <span className="tnum text-[11.5px] font-normal text-white/40">{(v.taille / 1e6).toFixed(0)} Mo</span>
+                    </Button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 function Rubrique({ children }: { children: React.ReactNode }) {
-  return <h2 className="mt-8 mb-2.5 text-[10.5px] font-semibold tracking-[0.14em] text-white/40 uppercase">{children}</h2>;
+  return <h2 className="mt-8 mb-3 text-[15px] font-semibold text-white/80">{children}</h2>;
 }
 
 type PR = ReturnType<typeof useProjet>;
@@ -281,8 +335,8 @@ function Editeur({ pr, da, etat, onFermer, onOuvrir, onCreer, theme }: { pr: PR;
           <Bulle texte="Retour au studio" cote="bottom">
             <Button variant="ghost" size="sm" asChild className="gap-2 px-1.5">
               <a href="/" aria-label="Retour au studio">
-                <Marque />
-                <span className="text-[13px] font-semibold text-white">Studio</span>
+                <Marque taille={22} />
+                <span className="text-[13px] font-semibold text-white">Growcontent</span>
               </a>
             </Button>
           </Bulle>

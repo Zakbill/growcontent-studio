@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "prenom": "Carla",
+  "majLe": "2026-12-21T18:00:00.000Z",
+  "couleurs": {
+    "choix": "Cerise",
+    "signature": "#6B0B0C",
+    "fonce": "#2D120D",
+    "douce": "#C8A49F",
+    "claire": "#FFF8CA",
+    "texte": "Le bordeaux doit rester pour les mots clés, jamais en fond plein."
+  },
+  "polices": {
+    "choix": "Indé",
+    "titre": { "famille": "Bricolage Grotesque", "graisse": 800 },
+    "corps": { "famille": "Bricolage Grotesque", "graisse": 600 },
+    "texte": ""
+  },
+  "sousTitres": {
+    "choix": "mot-cle",
+    "position": "bas",
+    "motsParLigne": 3,
+    "majuscules": false,
+    "texte": "Le mot clé en grand, une fois par phrase au plus."
+  },
+  "rythme": {
+    "choix": "rapide",
+    "blancsMax": 0.4,
+    "texte": ""
+  },
+  "effets": {
+    "choix": ["a-crans", "a-magazine", "a-etages"],
+    "texte": "Pas plus de deux effets par vidéo."
+  },
+  "ton": {
+    "choix": ["chaleureux", "direct"],
+    "cible": "Femmes de 25 à 40 ans qui aiment voyager sans tout organiser.",
+    "tutoiement": true,
+    "texte": ""
+  },
+  "musique": {
+    "choix": "douce",
+    "volume": 0.15,
+    "texte": "Jamais de musique pendant les conseils importants."
+  }
+}

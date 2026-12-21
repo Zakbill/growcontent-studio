@@ -293,7 +293,7 @@ function SousTitres({ projet, modifier }: P) {
         <input type="checkbox" checked={st.actifs} onChange={(e) => modifier((p) => ({ ...p, sousTitres: { ...p.sousTitres, actifs: e.target.checked } }))} className="size-4 accent-[var(--accent)]" />
         Afficher les sous-titres
       </label>
-      <p className="mt-5 text-[11px] font-semibold tracking-[0.12em] text-white/50 uppercase">Style</p>
+      <p className="mt-5 text-[13px] font-semibold text-white/70">Style</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-3">
         {SUBS.slice(0, 3).map((s, i) => (
           <Button
@@ -306,7 +306,7 @@ function SousTitres({ projet, modifier }: P) {
           </Button>
         ))}
       </div>
-      <p className="mt-6 text-[11px] font-semibold tracking-[0.12em] text-white/50 uppercase">Couper les blancs</p>
+      <p className="mt-6 text-[13px] font-semibold text-white/70">Couper les blancs</p>
       <div className="mt-2">
         <Outils
           items={[

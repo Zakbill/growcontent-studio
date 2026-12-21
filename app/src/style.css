@@ -18,7 +18,7 @@
 :root,
 [data-theme="noir"] {
   --fond: #1c1b1f;
-  --s1: #27262b;
+  --s1: #27262b; /* panneaux */
   --s2: #302f35;
   --pop: #2c2b30;
   --blanc: #f5f2f0;
@@ -81,8 +81,10 @@
   --color-creme: #f8f3ee;
   --color-fond: var(--fond);
   --color-tete: var(--tete);
-  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  /* Une seule police dans toute l'interface, chemins et chiffres compris. */
+  --font-sans: "Bricolage Grotesque Variable", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", sans-serif;
+  --font-mono: "Bricolage Grotesque Variable", sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   /* Jetons shadcn/ui */
   --color-background: var(--fond);

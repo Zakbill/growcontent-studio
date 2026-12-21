@@ -24,6 +24,7 @@ Le créateur doit avoir l'impression de **créer sa vraie DA** et d'**entrer dan
 
 - `app/` : le studio (Vite + React 19 + Tailwind 4 + Remotion 4.0.550, composants dans `src/ui/`, sons dans `public/sons/`) et son serveur local `app/serveur/` (sert le studio, les vidéos et une petite API de lecture/écriture des fichiers du dossier Growcontent).
 - `packages/catalogue/` : seule source des palettes, polices, effets, animations et sons.
+- `packages/contrat/` : le contrat de fichiers du dossier Growcontent (schémas zod, lecture et écriture validées). Lis `docs/contrat.md` avant de lire ou d'écrire un fichier du dossier.
 - `pack/` : CLAUDE.md du créateur, commande `/growcontent`, méthode de montage (étape 5).
 - `cle/` : clé de licence et ventes Systeme.io sur Cloudflare (étape 10). Repris de l'ancien dépôt, pas encore branché.
 - `site/` : page de vente (étape 13).
@@ -38,7 +39,8 @@ Aucune clé ni secret dans le dépôt, jamais (il est public). Les secrets de Cl
 ## Règles de design
 
 - Composants : uniquement shadcn/ui et Prestige UI (registre shadcn `@prestige`).
-- Police de l'interface : Bricolage Grotesque (auto-hébergée, `@fontsource-variable/bricolage-grotesque`).
+- Police de l'interface : Bricolage Grotesque (auto-hébergée, `@fontsource-variable/bricolage-grotesque`), et elle seule : pas de monospace ni de police système, chemins et chiffres compris.
+- Jamais de texte en majuscules : ni titres, ni libellés, ni boutons (pas de capitales espacées). On écrit en casse normale.
 - Interdits : les polices Instrument Sans et DM Sans ; les pastilles et petits points de couleur pour signaler un état ; le texte isolé hors d'un contrôle ou d'un panneau.
 - Minimaliste et premium, « comme un outil Apple ». Une seule action principale par écran.
 - Couleur cerise `#9E1B32` pour les actions uniquement.
