@@ -32,7 +32,7 @@ Le créateur doit avoir l'impression de **créer sa vraie DA** et d'**entrer dan
 
 Le studio sort sur Mac et Windows dès la V1 : chemins toujours construits avec `path` et `os.homedir()`, jamais de « / » écrit en dur ; la CI tourne sur les deux systèmes.
 
-Commandes : `npm install`, `npm start` (studio sur http://localhost:4401), `npm run dev`, `npm run installer` (pack dans le dossier Growcontent), `npm run monter -- <rush>`, `npm run typecheck`, `npm test` (Vitest). Une GitHub Action lance typecheck, tests et build à chaque push, sur macOS et Windows.
+Commandes : `npm install`, `npm start` (studio sur http://localhost:4401), `npm run dev`, `npm run installer` (CLAUDE.md dans le dossier Growcontent, commande `/growcontent` dans `~/.claude/commands/`), `npm run monter -- <rush>`, `npm run typecheck`, `npm test` (Vitest). Une GitHub Action lance typecheck, tests et build à chaque push, sur macOS et Windows.
 
 ## Secrets
 

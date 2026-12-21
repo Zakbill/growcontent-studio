@@ -40,4 +40,4 @@ La première transcription télécharge le modèle Whisper (environ 250 Mo), une
 
 Après un montage, relis `projet.json` : vérifie que les coupes ont du sens (une répétition voulue, un mot important coupé ?) et corrige le projet si besoin, puis relance le rendu.
 
-Pour surveiller le dossier en continu, le créateur tape `/growcontent`.
+Pour surveiller le dossier en continu, le créateur tape `/growcontent` dans Claude Code (la commande est installée pour tout l'ordinateur et travaille toujours dans ce dossier).
